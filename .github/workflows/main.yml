@@ -23,14 +23,17 @@ jobs:
           python -m pip install --upgrade pip
           pip install PySide6 PySide6-WebEngine verovio pymupdf mido python-rtmidi pyinstaller
 
-      - name: Install FluidSynth for Windows
+      - name: Install FluidSynth & SoundFont
         shell: pwsh
         run: |
           choco install fluidsynth -y
           New-Item -ItemType Directory -Force -Path "win_bins"
           $fsFiles = Get-ChildItem -Path "C:\ProgramData\chocolatey\lib\fluidsynth" -Recurse -File | Where-Object { $_.Extension -in ".exe", ".dll" }
           if ($fsFiles) { $fsFiles | Copy-Item -Destination "win_bins\" }
-          Get-ChildItem "win_bins"
+          if (-not (Test-Path "FluidR3_GM.sf2")) {
+            $u = "https://github.com"
+            curl.exe -L -s -o "FluidR3_GM.sf2" $u
+          }
 
       - name: Build SongBookPro.exe with PyInstaller
         shell: pwsh
@@ -40,12 +43,14 @@ jobs:
           if ((Get-ChildItem "win_bins").Count -gt 0) {
             $extraBins = @("--add-binary", "win_bins\*;.")
           }
+          $extraData = @("--add-data", "icon.png;.", "--add-data", "$vrvData;verovio/data")
+          if ((Test-Path "FluidR3_GM.sf2") -and ((Get-Item "FluidR3_GM.sf2").Length -gt 100000)) {
+            $extraData += @("--add-data", "FluidR3_GM.sf2;.")
+          }
           pyinstaller --noconfirm --clean --windowed `
             --name "SongBookPro" `
             --icon "icon.png" `
-            --add-data "icon.png;." `
-            --add-data "FluidR3_GM.sf2;." `
-            --add-data "$vrvData;verovio/data" `
+            @extraData `
             @extraBins `
             --hidden-import "mido.backends.rtmidi" `
             --hidden-import "xml_score_utils" `
