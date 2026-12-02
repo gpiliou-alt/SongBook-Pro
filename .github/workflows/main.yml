@@ -26,7 +26,9 @@ jobs:
       - name: Download FluidSynth & FluidR3_GM SoundFont
         shell: pwsh
         run: |
-          Invoke-WebRequest -Uri "https://github.com" -OutFile "fs.zip"
+          $rel = Invoke-RestMethod -Uri "https://github.com"
+          $asset = $rel.assets | Where-Object { $_.name -match "win10-x64.*\.zip$" } | Select-Object -First 1
+          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile "fs.zip"
           Expand-Archive -Path "fs.zip" -DestinationPath "fs_win" -Force
           New-Item -ItemType Directory -Force -Path "win_bins"
           Copy-Item "fs_win\bin\*.exe" -Destination "win_bins\"
@@ -63,3 +65,4 @@ jobs:
         with:
           name: SongBookPro-Windows
           path: SongBookPro-Windows.zip
+
