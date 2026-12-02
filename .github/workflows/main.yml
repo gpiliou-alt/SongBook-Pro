@@ -28,19 +28,25 @@ jobs:
         run: |
           choco install fluidsynth -y
           New-Item -ItemType Directory -Force -Path "win_bins"
-          Get-ChildItem -Path "C:\ProgramData\chocolatey\lib\fluidsynth" -Recurse -Include *.exe,*.dll | Copy-Item -Destination "win_bins\"
+          $fsFiles = Get-ChildItem -Path "C:\ProgramData\chocolatey\lib\fluidsynth" -Recurse -File | Where-Object { $_.Extension -in ".exe", ".dll" }
+          if ($fsFiles) { $fsFiles | Copy-Item -Destination "win_bins\" }
+          Get-ChildItem "win_bins"
 
       - name: Build SongBookPro.exe with PyInstaller
         shell: pwsh
         run: |
           $vrvData = python -c "import os, verovio; print(os.path.join(os.path.dirname(verovio.__file__), 'data'))"
+          $extraBins = @()
+          if ((Get-ChildItem "win_bins").Count -gt 0) {
+            $extraBins = @("--add-binary", "win_bins\*;.")
+          }
           pyinstaller --noconfirm --clean --windowed `
             --name "SongBookPro" `
             --icon "icon.png" `
             --add-data "icon.png;." `
             --add-data "FluidR3_GM.sf2;." `
             --add-data "$vrvData;verovio/data" `
-            --add-binary "win_bins\*;." `
+            @extraBins `
             --hidden-import "mido.backends.rtmidi" `
             --hidden-import "xml_score_utils" `
             --hidden-import "mxl_editor_dialog" `
