@@ -32,7 +32,7 @@ jobs:
           Expand-Archive -Path "fs.zip" -DestinationPath "fs_win" -Force
           New-Item -ItemType Directory -Force -Path "win_bins"
           Get-ChildItem -Path "fs_win" -Recurse -Include *.exe,*.dll | Copy-Item -Destination "win_bins\"
-          gh api repos/urish/cinto/contents/media/FluidR3_GM.sf2 -H "Accept: application/vnd.github.raw" --output FluidR3_GM.sf2
+          gh api repos/urish/cinto/contents/media/FluidR3_GM.sf2 -H "Accept: application/vnd.github.raw" > FluidR3_GM.sf2
 
       - name: Build SongBookPro.exe with PyInstaller
         shell: pwsh
