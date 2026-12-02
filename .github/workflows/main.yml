@@ -25,15 +25,15 @@ jobs:
 
       - name: Download FluidSynth & FluidR3_GM SoundFont
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          $rel = Invoke-RestMethod -Uri "https://github.com"
-          $asset = $rel.assets | Where-Object { $_.name -match "win10-x64.*\.zip$" } | Select-Object -First 1
-          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile "fs.zip"
+          gh release download -R FluidSynth/fluidsynth -p "*win10-x64*.zip" -O fs.zip
           Expand-Archive -Path "fs.zip" -DestinationPath "fs_win" -Force
           New-Item -ItemType Directory -Force -Path "win_bins"
           Copy-Item "fs_win\bin\*.exe" -Destination "win_bins\"
           Copy-Item "fs_win\bin\*.dll" -Destination "win_bins\"
-          Invoke-WebRequest -Uri "https://githubusercontent.com" -OutFile "FluidR3_GM.sf2"
+          gh api repos/urish/cinto/contents/media/FluidR3_GM.sf2 -H "Accept: application/vnd.github.raw" > FluidR3_GM.sf2
 
       - name: Build SongBookPro.exe with PyInstaller
         shell: pwsh
@@ -65,4 +65,3 @@ jobs:
         with:
           name: SongBookPro-Windows
           path: SongBookPro-Windows.zip
-
