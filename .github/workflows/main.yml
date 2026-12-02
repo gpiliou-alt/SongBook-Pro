@@ -38,18 +38,18 @@ jobs:
       - name: Build SongBookPro.exe with PyInstaller
         shell: pwsh
         run: |
-          $vrvData = python -c "import os, verovio; print(os.path.join(os.path.dirname(verovio.__file__), 'data'))"
           $extraBins = @()
           if ((Get-ChildItem "win_bins").Count -gt 0) {
             $extraBins = @("--add-binary", "win_bins\*;.")
           }
-          $extraData = @("--add-data", "icon.png;.", "--add-data", "$vrvData;verovio/data")
+          $extraData = @("--add-data", "icon.png;.")
           if ((Test-Path "FluidR3_GM.sf2") -and ((Get-Item "FluidR3_GM.sf2").Length -gt 100000)) {
             $extraData += @("--add-data", "FluidR3_GM.sf2;.")
           }
           pyinstaller --noconfirm --clean --windowed `
             --name "SongBookPro" `
             --icon "icon.png" `
+            --collect-data "verovio" `
             @extraData `
             @extraBins `
             --hidden-import "mido.backends.rtmidi" `
