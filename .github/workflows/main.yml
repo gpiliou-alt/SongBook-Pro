@@ -23,10 +23,8 @@ jobs:
           python -m pip install --upgrade pip
           pip install PySide6 PySide6-WebEngine verovio pymupdf mido python-rtmidi pyinstaller
 
-      - name: Install FluidSynth & SoundFont
+      - name: Install FluidSynth for Windows
         shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           choco install fluidsynth -y
           New-Item -ItemType Directory -Force -Path "win_bins"
@@ -34,7 +32,6 @@ jobs:
           $fsDir = Split-Path $fsExe
           Copy-Item "$fsDir\*.exe" -Destination "win_bins\"
           Copy-Item "$fsDir\*.dll" -Destination "win_bins\"
-          gh release download -R FluidSynth/fluidsynth -p "*.sf2" -O FluidR3_GM.sf2
 
       - name: Build SongBookPro.exe with PyInstaller
         shell: pwsh
